@@ -180,6 +180,8 @@ To build the double-clickable Mac app, run `bash mac/build.sh` (see **Mac app** 
 
 To set the GitHub social preview image, upload [`docs/social-preview.png`](docs/social-preview.png) in the repository's **Settings → Social preview** (it is also shown at the top of this README). The design source is [`docs/social-preview.html`](docs/social-preview.html).
 
+`docs/` also contains a ready GitHub Pages landing page ([`docs/index.html`](docs/index.html), [`docs/site.css`](docs/site.css)) with links to the Bird Tagger repository, RevyBirdr, Colophon and the GPX heat map. To publish it, open the repository's **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/docs`, and save; it will be served at <https://urbanworkbench.github.io/bird-tagger/>.
+
 ## Project files
 
 - `app/` — web UI (`index.html`, `app.css`, `app.js`, light/dark RevyBirdr logos)
@@ -187,7 +189,7 @@ To set the GitHub social preview image, upload [`docs/social-preview.png`](docs/
 - `tools/birdmeta.swift` + `tools/bin/birdmeta` — Swift/ImageIO metadata reader, thumbnailer/metrics, lossless JPEG XMP writer, Vision OCR (built automatically when needed)
 - `tools/serve.py` — local HTTP server and review API (127.0.0.1 only)
 - `mac/` — native Mac app wrapper (`build.sh`, `Info.plist`, `Sources/`, icon tools)
-- `docs/` — README screenshots, social preview image and its HTML source
+- `docs/` — GitHub Pages landing page (`index.html`, `site.css`, `assets/`), README screenshots, social preview image and its HTML source
 - `start.sh` / `check.sh` / `stop.sh` / `Check Bird Photos.command` — background server and one-step checker scripts
 - `config.json` — default paths and matching thresholds
 - `.freemilk/launch.json` — Run configuration for the FreeMilk app
