@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RevyBirdr Bird Tagger — social preview</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Avenir Next", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #18181b;
+    background:
+      radial-gradient(1100px 460px at 8% -8%, rgba(255, 212, 59, 0.30), transparent 62%),
+      radial-gradient(1000px 480px at 100% -10%, rgba(11, 125, 245, 0.16), transparent 60%),
+      #f4f2ee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    width: 1280px;
+    height: 640px;
+    box-sizing: border-box;
+    padding: 54px 64px;
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 52px;
+    align-items: center;
+    position: relative;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .brand img { height: 60px; width: auto; display: block; }
+  h1 {
+    margin: 0 0 16px;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 82px;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 700;
+    background-image: linear-gradient(180deg, transparent 74%, #ffd43b 74%, #ffd43b 94%, transparent 94%);
+    padding: 0 5px 4px;
+    margin: 0 -2px;
+    border-radius: 4px;
+  }
+  .lede { margin: 0 0 24px; font-size: 21px; line-height: 1.38; color: #45464f; max-width: 540px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 9px; max-width: 540px; margin-bottom: 26px; }
+  .pill {
+    padding: 8px 13px;
+    border: 1px solid rgba(23, 23, 30, 0.10);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    color: #33343c;
+    font-size: 14.5px;
+    font-weight: 650;
+    box-shadow: 0 2px 6px rgba(23, 23, 30, 0.04);
+  }
+  .local {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #55565e;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .local .dot { width: 8px; height: 8px; border-radius: 50%; background: #2fb457; box-shadow: 0 0 0 4px rgba(47, 180, 87, 0.16); }
+  .shot-wrap { position: relative; }
+  .shot-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 26px -18px -22px 22px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(11, 125, 245, 0.16), rgba(255, 212, 59, 0.30));
+    transform: rotate(2.2deg);
+    filter: blur(1px);
+  }
+  .shot {
+    position: relative;
+    display: block;
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid rgba(23, 23, 30, 0.12);
+    box-shadow: 0 34px 60px -32px rgba(15, 16, 24, 0.55), 0 10px 24px rgba(15, 16, 24, 0.14);
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div>
+      <div class="brand">
+        <img src="../app/revybirdr-lockup-light-wildlife.svg" alt="RevyBirdr — Wildlife Photography">
+      </div>
+      <h1>Bird <em>Tagger</em></h1>
+      <p class="lede">Match bursts to eBird checklists, confirm species, cull your best shots, and write non-destructive tagged copies — all on your Mac.</p>
+      <div class="pills">
+        <span class="pill">eBird checklist matching</span>
+        <span class="pill">Species &amp; photo tags</span>
+        <span class="pill">XMP copies + sidecars</span>
+        <span class="pill">Rank &amp; shortlist</span>
+        <span class="pill">Folder libraries</span>
+      </div>
+      <div class="local"><span class="dot"></span>100% local · originals untouched · macOS</div>
+    </div>
+    <div class="shot-wrap">
+      <img class="shot" src="screenshots/identify.jpg" alt="Bird Tagger Identify view">
+    </div>
+  </div>
+</body>
+</html>

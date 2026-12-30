@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "RevyBirdr Bird Tagger",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "./stop.sh >/dev/null 2>&1 || true; sleep 0.4; exec python3 tools/serve.py --port 8765"
+      ],
+      "port": 8765
+    }
+  ]
+}

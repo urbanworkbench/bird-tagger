@@ -1,0 +1,11 @@
+{
+  "incomingDir": "~/Pictures",
+  "ebirdDir": "~/Downloads",
+  "port": 8765,
+  "burstGapSeconds": 120,
+  "burstLocationJumpMeters": 800,
+  "checklistWindowMinutes": 240,
+  "gpsRadiusKm": 8,
+  "thumbSize": 480,
+  "previewSize": 1600
+}

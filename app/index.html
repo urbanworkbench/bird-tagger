@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bird Tagger · RevyBirdr</title>
+  <meta name="theme-color" content="#f4f2ee">
+  <link rel="icon" type="image/svg+xml" href="revybirdr-mark.svg">
+  <link rel="apple-touch-icon" href="revybirdr-mark.svg">
+  <link rel="stylesheet" href="app.css?v=22">
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-inner">
+      <div class="brand">
+        <div class="brand-row">
+          <img class="brand-lockup" src="revybirdr-lockup-light-wildlife.svg" alt="RevyBirdr — Wildlife Photography" width="229" height="60">
+          <span class="brand-sep" aria-hidden="true"></span>
+          <h1>Bird <em>Tagger</em></h1>
+        </div>
+        <p class="sub">Match bursts to eBird checklists, confirm species, rank your best shots, and write tagged copies — originals stay untouched.</p>
+      </div>
+      <div class="hdr-actions">
+        <span class="save" id="saveStatus" aria-live="polite">Loaded</span>
+        <button class="btn" id="btnCheck" type="button" title="Scan the selected photo folder for new ON1 exports, refresh matching and update tagged copies">Check new photos</button>
+        <button class="btn btn-gold" id="btnTag" type="button">Write tagged copies…</button>
+        <button class="btn" id="btnExportCsv" type="button">Export CSV</button>
+        <button class="btn" id="btnExportJson" type="button">Export JSON</button>
+        <button class="btn" id="btnImport" type="button">Import JSON</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="library-bar" id="libraryBar">
+      <div class="library-left">
+        <span class="library-kicker">Photo folder</span>
+        <strong id="libraryName">Loading…</strong>
+        <span class="library-path" id="libraryPath"></span>
+        <span class="library-warn" id="libraryMissing" hidden>Folder not found</span>
+      </div>
+      <button class="btn btn-ghost" id="btnLibrary" type="button" title="Change the untagged photos folder and where tagged copies are saved">Change folder…</button>
+    </div>
+    <nav class="tabs" aria-label="Workspace">
+      <button class="tab is-active" data-view="identify" id="tabIdentify" type="button">Identify <span id="tabIdentifyCount"></span></button>
+      <button class="tab" data-view="rank" id="tabRank" type="button">Rank <span id="tabRankCount"></span></button>
+      <button class="tab" data-view="shortlist" id="tabShortlist" type="button">Shortlist</button>
+    </nav>
+    <div class="stats" id="stats" aria-label="Summary"></div>
+    <div class="offline-banner" id="offlineBanner" hidden>
+      <span id="offlineText">Can’t reach the local review server. Changes are being saved in this browser and will sync when it is back.</span>
+      <button class="btn btn-gold" id="offlineRetry" type="button">Retry / reload</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- IDENTIFY -->
+    <section id="viewIdentify" class="view">
+      <div class="toolbar">
+        <label class="search">
+          <span class="sr-only">Search bursts</span>
+          <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m12 12 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="search" id="identifySearch" placeholder="Search species, place, date, filename…" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="chips" id="identifyFilters" role="group" aria-label="Filter bursts"></div>
+        <label class="select-wrap"><span class="sr-only">Sort bursts</span>
+          <select id="identifySort">
+            <option value="newest" selected>Sort: newest first</option>
+            <option value="oldest">Sort: oldest first</option>
+          </select>
+        </label>
+        <button class="btn btn-ghost" id="btnConfirmSuggested" type="button" title="Confirm bursts that already have a single-species checklist or filename suggestion">Accept all suggestions</button>
+        <button class="btn btn-ghost" id="btnShot" type="button" title="Add a screenshot of an eBird checklist to use as a local checklist">Add checklist screenshot…</button>
+        <button class="btn btn-ghost" id="btnShots" type="button" hidden>Checklist screenshots</button>
+        <button class="btn btn-ghost" id="btnEbird" type="button" title="Upload a new eBird MyEBirdData.csv or ebird_*.zip export — refreshes the shared checklists, matching and tagged copies">Upload eBird data…</button>
+        <input type="file" id="shotFile" accept="image/png,image/jpeg,image/heic,image/heif,image/tiff,.png,.jpg,.jpeg,.heic,.heif,.tif,.tiff" hidden>
+        <input type="file" id="ebirdFile" accept=".csv,.zip,text/csv,application/zip" hidden>
+      </div>
+      <p class="note" id="identifyNote"></p>
+      <div class="grid units" id="identifyGrid"></div>
+      <div class="more-wrap"><button class="btn btn-ghost" id="identifyMore" type="button" hidden>Load more bursts</button></div>
+    </section>
+
+    <!-- RANK -->
+    <section id="viewRank" class="view" hidden>
+      <div class="toolbar">
+        <label class="search">
+          <span class="sr-only">Search photos</span>
+          <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m12 12 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="search" id="rankSearch" placeholder="Search species, filename, location…" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="chips" id="rankFilters" role="group" aria-label="Filter photos"></div>
+        <label class="select-wrap"><span class="sr-only">Species filter</span><select id="rankSpecies"></select></label>
+        <label class="select-wrap"><span class="sr-only">Sort photos</span>
+          <select id="rankSort">
+            <option value="species">Sort: species A–Z</option>
+            <option value="rating-desc">Sort: highest rated</option>
+            <option value="tech-desc">Sort: technical score</option>
+            <option value="date-desc">Sort: newest first</option>
+            <option value="date-asc">Sort: oldest first</option>
+          </select>
+        </label>
+      </div>
+      <div class="compare-bar" id="compareBar" hidden>
+        <span id="compareText">0 of 2 photos selected for comparison</span>
+        <div class="compare-actions">
+          <button class="btn btn-gold" id="openCompare" type="button" disabled>Compare side-by-side</button>
+          <button class="btn btn-ghost" id="clearCompare" type="button">Clear</button>
+        </div>
+      </div>
+      <p class="note" id="rankNote"></p>
+      <div class="grid photos" id="rankGrid"></div>
+      <div class="more-wrap"><button class="btn btn-ghost" id="rankMore" type="button" hidden>Load more photos</button></div>
+    </section>
+
+    <!-- SHORTLIST -->
+    <section id="viewShortlist" class="view" hidden>
+      <div class="toolbar">
+        <p class="short-explain">Local heuristic picks per species: sharpness, exposure and resolution scores plus your stars, picks and rejects. It is a shortlist to review by eye, not a visual identification.</p>
+        <label class="select-wrap"><span class="sr-only">Shortlist species</span><select id="shortSpeciesSel"></select></label>
+        <label class="check"><input type="checkbox" id="shortIncludeSuggested" checked><span>Include suggested (unconfirmed) species</span></label>
+      </div>
+      <div id="shortlistWrap"></div>
+    </section>
+  </main>
+
+  <!-- LIBRARY / FOLDER PICKER -->
+  <div class="modal" id="libraryModal" hidden role="dialog" aria-modal="true" aria-labelledby="libraryModalTitle">
+    <div class="modal-card library-card">
+      <button class="close" id="libraryClose" type="button" aria-label="Close">✕</button>
+      <h2 id="libraryModalTitle">Photo folders</h2>
+      <p class="sub">Choose the folder of untagged photos to work through, and where its tagged copies, sidecars and catalog are saved. Each photo folder keeps its own library — originals are never modified.</p>
+      <div class="library-folders">
+        <div class="library-folder-row">
+          <div class="library-folder-info">
+            <span class="field-label">Untagged photos folder</span>
+            <span class="library-folder-path" id="librarySourcePath"></span>
+          </div>
+        </div>
+        <div class="library-folder-row">
+          <div class="library-folder-info">
+            <span class="field-label">Tagged photos &amp; catalog folder</span>
+            <span class="library-folder-path" id="libraryOutputPath"></span>
+            <span class="library-folder-note" id="libraryOutputNote"></span>
+          </div>
+          <button class="btn" id="libraryChooseOutput" type="button">Choose output folder…</button>
+        </div>
+      </div>
+      <div class="library-pick-row">
+        <button class="btn btn-gold" id="libraryChoose" type="button">Choose photos folder…</button>
+        <button class="btn btn-ghost" id="libraryContinue" type="button">Continue</button>
+      </div>
+      <div class="field-label">Recent photo folders</div>
+      <div class="library-recent" id="libraryRecent"></div>
+      <details class="library-path-toggle">
+        <summary>Or enter a folder path</summary>
+        <div class="library-path-row">
+          <input type="text" id="libraryPathInput" placeholder="/Users/you/Pictures/Bird photos" autocomplete="off" spellcheck="false">
+          <button class="btn" id="libraryOpenPath" type="button">Open folder</button>
+        </div>
+      </details>
+      <p class="pending-note" id="libraryError"></p>
+    </div>
+  </div>
+
+  <!-- UNIT DETAIL MODAL -->
+  <div class="modal" id="unitModal" hidden role="dialog" aria-modal="true" aria-labelledby="umTitle">
+    <div class="modal-card unit-card">
+      <button class="close" id="umClose" type="button" aria-label="Close">✕</button>
+      <div class="um-head">
+        <div>
+          <h2 id="umTitle">Burst</h2>
+          <p class="um-sub" id="umSub"></p>
+        </div>
+        <span class="pill" id="umQuality"></span>
+      </div>
+      <div class="um-body">
+        <div class="um-left">
+          <div class="um-stage">
+            <button class="nav-btn prev" id="umPrevPhoto" type="button" aria-label="Previous photo in burst">‹</button>
+            <img id="umPreview" src="" alt="">
+            <button class="nav-btn next" id="umNextPhoto" type="button" aria-label="Next photo in burst">›</button>
+          </div>
+          <div class="um-strip" id="umStrip"></div>
+          <div class="strip-actions" id="umStripActions" hidden>
+            <span id="umStripCount"></span>
+            <button class="btn btn-ghost" id="umMarkSelectedNonBird" type="button">Mark selected not a bird</button>
+            <button class="btn btn-ghost" id="umRestoreSelected" type="button">Restore selected to burst</button>
+            <button class="btn btn-ghost" id="umClearStripSel" type="button">Clear selection</button>
+          </div>
+          <p class="strip-hint" id="umStripHint" hidden>Tick thumbnails to switch to Selection — species, notes and Not a bird apply to all ticked photos.</p>
+          <p class="um-meta" id="umMeta"></p>
+          <div class="um-checklist" id="umChecklist"></div>
+          <div class="um-alts" id="umAlts"></div>
+        </div>
+        <div class="um-right">
+          <div class="scope-bar" role="group" aria-label="Editing scope">
+            <button type="button" class="scope-btn is-active" id="umScopeBurst">Whole burst</button>
+            <button type="button" class="scope-btn" id="umScopePhoto">This photo only</button>
+          </div>
+          <h3 id="umSpeciesHeading">Species</h3>
+          <label class="check nobird-check" id="umNonBirdWrap" hidden><input type="checkbox" id="umNonBird"><span>Not a bird — skip in Shortlist; exported if notes or photo tags are added</span></label>
+          <input type="text" id="umCandFilter" class="cand-filter" placeholder="Filter candidate species…" autocomplete="off" spellcheck="false" hidden>
+          <div class="cands" id="umCands"></div>
+          <label class="field-label" for="umSpecies">Species (edit or free text)</label>
+          <input type="text" id="umSpecies" list="speciesList" placeholder="Type a species — partial names and spelling variants work…" autocomplete="off" spellcheck="false">
+          <div class="species-suggest" id="umSpeciesSuggest" hidden></div>
+          <datalist id="speciesList"></datalist>
+          <datalist id="locList"></datalist>
+          <p class="sci-line" id="umSci"></p>
+          <div class="extras-block">
+            <label class="field-label" for="umExtraInput">Additional species tags (optional — extra species keywords on the image)</label>
+            <div class="extra-tags" id="umExtras"></div>
+            <div class="extra-add-row">
+              <input type="text" id="umExtraInput" list="speciesList" placeholder="Add another species tag…" autocomplete="off" spellcheck="false">
+              <button class="btn btn-ghost" id="umExtraAdd" type="button">Add tag</button>
+            </div>
+            <div class="species-suggest" id="umExtraSuggest" hidden></div>
+          </div>
+          <div class="photo-tags-block">
+            <label class="field-label" for="umTagInput">Photo tags (optional — free-form keywords like river, snow, winter)</label>
+            <div class="extra-tags" id="umTags"></div>
+            <div class="extra-add-row">
+              <input type="text" id="umTagInput" placeholder="Add tags, comma separated…" autocomplete="off" spellcheck="false">
+              <button class="btn btn-ghost" id="umTagAdd" type="button">Add tags</button>
+            </div>
+            <div class="species-suggest" id="umTagSuggest" hidden></div>
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="umConfidence">Confidence</label>
+            <select id="umConfidence">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <label class="field-label" for="umNotes">Notes (optional, goes into the caption)</label>
+          <textarea id="umNotes" rows="2" placeholder="Age/sex, behaviour, uncertainty…"></textarea>
+          <p class="pending-note" id="umPendingNote"></p>
+          <div class="um-actions">
+            <button class="btn btn-gold" id="umConfirmNext" type="button">Confirm &amp; next</button>
+            <button class="btn" id="umNext" type="button">Skip</button>
+            <button class="btn btn-ghost" id="umPrevUnit" type="button">‹ Prev</button>
+            <button class="btn btn-ghost" id="umClearSpecies" type="button">Clear species</button>
+            <button class="btn btn-ghost" id="umResetPhoto" type="button" hidden>Reset to burst species</button>
+            <button class="btn btn-ghost" id="umMarkAllNonBird" type="button">Mark burst not a bird</button>
+          </div>
+          <p class="hint"><kbd>←</kbd> <kbd>→</kbd> burst photos · <kbd>1</kbd>–<kbd>9</kbd> pick candidate · <kbd>Enter</kbd> save · <kbd>Esc</kbd> close</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lbSpecies">
+    <button class="close lb-close" id="lbClose" type="button" aria-label="Close lightbox">✕</button>
+    <div class="lb-stage">
+      <button class="nav-btn prev" id="lbPrev" type="button" aria-label="Previous photo">‹</button>
+      <img id="lbImage" src="" alt="">
+      <button class="nav-btn next" id="lbNext" type="button" aria-label="Next photo">›</button>
+    </div>
+    <div class="lb-panel">
+      <div class="lb-top"><span class="pill" id="lbCount"></span><span class="pill" id="lbQuality"></span></div>
+      <h2 id="lbSpecies"></h2>
+      <p class="sub" id="lbSub"></p>
+      <p class="lb-info" id="lbMetaInfo"></p>
+      <p class="lb-info" id="lbTech"></p>
+      <p class="lb-info" id="lbKeywords"></p>
+      <p class="lb-warn" id="lbWarn"></p>
+      <div class="lb-controls">
+        <div class="stars" id="lbStars" role="group" aria-label="Star rating"></div>
+        <div class="decisions">
+          <button class="decision pick" id="lbPick" type="button" aria-pressed="false">✓ Pick</button>
+          <button class="decision reject" id="lbReject" type="button" aria-pressed="false">✕ Reject</button>
+          <button class="decision clear" id="lbClearDec" type="button">Clear</button>
+          <button class="decision" id="lbNonBird" type="button" aria-pressed="false" title="Mark this photo as not a bird (skipped in tags and Shortlist)">Not a bird</button>
+          <button class="decision" id="lbCompare" type="button">+ Compare</button>
+        </div>
+      </div>
+      <p class="hint"><kbd>←</kbd> <kbd>→</kbd> browse · <kbd>1</kbd>–<kbd>5</kbd> rate · <kbd>0</kbd> clear · <kbd>P</kbd> pick · <kbd>X</kbd> reject · <kbd>U</kbd> clear · <kbd>N</kbd> not a bird · <kbd>C</kbd> compare · <kbd>Esc</kbd> close</p>
+    </div>
+  </div>
+
+  <!-- COMPARE -->
+  <div class="modal" id="compareModal" hidden role="dialog" aria-modal="true" aria-label="Compare two photos">
+    <div class="modal-card compare-card">
+      <button class="close" id="compareClose" type="button" aria-label="Close compare">✕</button>
+      <h2>Compare photographs</h2>
+      <div class="compare-grid" id="compareGrid"></div>
+      <div class="compare-foot">
+        <button class="btn btn-gold" id="pickLeft" type="button">Pick left, reject right</button>
+        <button class="btn btn-gold" id="pickRight" type="button">Pick right, reject left</button>
+        <button class="btn btn-ghost" id="compareDone" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAG MODAL -->
+  <div class="modal" id="tagModal" hidden role="dialog" aria-modal="true" aria-label="Write tagged copies">
+    <div class="modal-card tag-card">
+      <button class="close" id="tagClose" type="button" aria-label="Close">✕</button>
+      <h2>Write tagged copies</h2>
+      <p>Nothing in the selected photo folder is modified. For every burst with a species you will get, inside the tagged output folder (shown under Change folder…):</p>
+      <ul class="tag-list">
+        <li><strong>tagged/…</strong> — JPEG copies with embedded XMP keywords/caption (lossless APP1 insert); TIFF copies are byte-for-byte. Photos without GPS get the checklist location's GPS written into the copy (existing camera GPS is never changed). Not-bird photos with notes or photo tags are exported as Non-bird; without either they are skipped.</li>
+        <li><strong>sidecars/….xmp</strong> — XMP sidecar per photo (species, sci name, date, location, eBird checklist ID, rating, decision, notes).</li>
+        <li><strong>catalog.csv</strong> — full catalog of all photos with species, checklist, ratings and output paths.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="tagIncludeSuggested"><span>Also include high/medium suggestions that are not confirmed yet</span></label>
+      <div class="um-actions">
+        <button class="btn btn-gold" id="tagRun" type="button">Write tagged copies</button>
+        <button class="btn btn-ghost" id="tagClose2" type="button">Close</button>
+      </div>
+      <pre class="tag-result" id="tagResult" hidden></pre>
+    </div>
+  </div>
+
+  <!-- CHECKLIST SCREENSHOT EDIT -->
+  <div class="modal" id="shotModal" hidden role="dialog" aria-modal="true" aria-label="Checklist screenshot">
+    <div class="modal-card shot-card">
+      <button class="close" id="shotClose" type="button" aria-label="Close">✕</button>
+      <h2>Checklist screenshot</h2>
+      <p class="sub">Read locally with macOS OCR. Check the date, location and species list before using it for matching and tags.</p>
+      <div class="shot-body">
+        <div class="shot-left">
+          <img id="shotImg" src="" alt="Checklist screenshot">
+          <p class="um-meta" id="shotFileMeta"></p>
+        </div>
+        <div class="shot-right">
+          <div class="shot-warnings" id="shotWarnings"></div>
+          <label class="field-label" for="shotLocation">Location</label>
+          <input type="text" id="shotLocation" list="locList" autocomplete="off" placeholder="Location label">
+          <div class="field-row">
+            <div>
+              <label class="field-label" for="shotDate">Date</label>
+              <input type="date" id="shotDate">
+            </div>
+            <div>
+              <label class="field-label" for="shotTime">Start time (optional)</label>
+              <input type="time" id="shotTime">
+            </div>
+          </div>
+          <label class="field-label" for="shotSpecies">Species — one per line, optional count (Species | count)</label>
+          <textarea id="shotSpecies" rows="10" spellcheck="false" placeholder="Common Raven | 1&#10;Black-capped Chickadee | 2"></textarea>
+          <p class="pending-note" id="shotError"></p>
+          <div class="um-actions">
+            <button class="btn btn-gold" id="shotSave" type="button">Save checklist &amp; match</button>
+            <button class="btn" id="shotDelete" type="button">Delete screenshot</button>
+            <button class="btn btn-ghost" id="shotClose2" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED CHECKLIST SCREENSHOTS -->
+  <div class="modal" id="shotsModal" hidden role="dialog" aria-modal="true" aria-label="Saved checklist screenshots">
+    <div class="modal-card shots-card">
+      <button class="close" id="shotsClose" type="button" aria-label="Close">✕</button>
+      <h2>Checklist screenshots</h2>
+      <p class="sub">Local checklists parsed from screenshots. Edit one to fix names, date or location; the eBird export still wins when both match the same photos.</p>
+      <div class="shots-list" id="shotsList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=23"></script></body>
+</html>

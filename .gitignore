@@ -1,0 +1,10 @@
+cache/
+data/
+output/
+libraries/
+mac/build/
+tools/bin/
+checklist_shots/*
+!checklist_shots/.gitkeep
+__pycache__/
+.DS_Store
