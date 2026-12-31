@@ -687,13 +687,17 @@
   }
 
   // ---------------------------------------------------------------- unit modal
-  function openUnit(uid) {
+  function openUnit(uid, focusPhotoId) {
     var u = maps.units.get(uid);
     if (!u) return;
     var r = review.units[uid] || {};
     var res = resolvedUnit(u);
     state.selectedUnit = uid;
     state.unitIdx = 0;
+    if (focusPhotoId && Array.isArray(u.photoIds)) {
+      var focusIdx = u.photoIds.indexOf(focusPhotoId);
+      if (focusIdx !== -1) state.unitIdx = focusIdx;
+    }
     state.unitScope = 'burst';
     state.photoDraft = null;
     state.candFilter = '';
@@ -1934,6 +1938,19 @@
     $('lbReject').setAttribute('aria-pressed', rp.decision === 'reject' ? 'true' : 'false');
     $('lbNonBird').setAttribute('aria-pressed', rp.noBird ? 'true' : 'false');
   }
+  function openInIdentifyFromLightbox() {
+    var pid = state.lbList[state.lbIndex];
+    var p = pid ? maps.photos.get(pid) : null;
+    if (!p || !p.unitId) {
+      closeLightbox();
+      switchView('identify');
+      toast('No burst found for this photo — search for its filename in Identify.');
+      return;
+    }
+    closeLightbox();
+    switchView('identify');
+    openUnit(p.unitId, pid);
+  }
   function stepLightbox(delta) {
     var n = state.lbList.length;
     if (!n) return;
@@ -2765,6 +2782,7 @@
       toggleCompare(pid);
       toast(state.compare.indexOf(pid) !== -1 ? 'Added to compare (' + state.compare.length + '/2)' : 'Removed from compare');
     });
+    $('lbIdentify').addEventListener('click', openInIdentifyFromLightbox);
 
     // shortlist events
     $('shortSpeciesSel').addEventListener('change', function (e) {
@@ -2916,6 +2934,7 @@
       if (k === 'x') { e.preventDefault(); toggleDecision(pid, 'reject'); return; }
       if (k === 'u') { e.preventDefault(); setPhotoPatch(pid, { decision: '' }); return; }
       if (k === 'c') { e.preventDefault(); toggleCompare(pid); toast(state.compare.indexOf(pid) !== -1 ? 'Added to compare (' + state.compare.length + '/2)' : 'Removed from compare'); return; }
+      if (k === 'i') { e.preventDefault(); openInIdentifyFromLightbox(); return; }
       if (k === 'n') {
         e.preventDefault();
         var pN = maps.photos.get(pid);
