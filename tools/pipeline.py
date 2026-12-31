@@ -101,6 +101,14 @@ def write_json(path, obj):
     tmp.replace(path)
 
 
+def display_path(path):
+    """Path relative to the project root when inside it, otherwise the absolute path (custom output folders)."""
+    try:
+        return str(Path(path).relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 # --------------------------------------------------------------------------- libraries
 # Each photo folder is a library with its own data/cache/output/checklist_shots.
 # The eBird export and the library registry stay shared under ROOT/data.
@@ -2704,8 +2712,8 @@ def cmd_tag(args):
                 "notes": p_notes, "rating": rating, "decision": decision, "nonBird": is_non_bird,
                 "extraSpecies": extras, "tags": photo_tags,
                 "gpsWritten": geo, "gpsSource": "checklist" if geo is not None else ("camera" if p.get("gps") else ""),
-                "taggedPath": str(dst.relative_to(ROOT)) if mode != "dry-run" else "",
-                "sidecar": str(sidecar.relative_to(ROOT)),
+                "taggedPath": display_path(dst) if mode != "dry-run" else "",
+                "sidecar": display_path(sidecar),
                 "mode": mode,
             }
 
