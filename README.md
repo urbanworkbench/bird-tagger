@@ -1,6 +1,6 @@
 # RevyBirdr Bird Tagger
 
-![RevyBirdr Bird Tagger](docs/social-preview.png)
+![RevyBirdr Bird Tagger](social-preview.png)
 
 A local, non-destructive bird photo workflow for people who use eBird checklists: match bursts of photos to your checklists, confirm species quickly, cull and rank your keepers, then write tagged copies, XMP sidecars and a CSV catalog — leaving the original photos untouched.
 
@@ -24,11 +24,11 @@ Screenshots use a small demo library with sample birds, generic places and demo 
 
 | Identify | Burst detail |
 | --- | --- |
-| ![Identify view](docs/screenshots/identify.jpg) | ![Burst detail](docs/screenshots/burst-detail.jpg) |
+| ![Identify view](screenshots/identify.jpg) | ![Burst detail](screenshots/burst-detail.jpg) |
 | **Lightbox / keywords** | **Rank** |
-| ![Lightbox keywords](docs/screenshots/keywords.jpg) | ![Rank view](docs/screenshots/rank.jpg) |
+| ![Lightbox keywords](screenshots/keywords.jpg) | ![Rank view](screenshots/rank.jpg) |
 
-![Shortlist](docs/screenshots/shortlist.jpg)
+![Shortlist](screenshots/shortlist.jpg)
 
 ## Requirements
 
@@ -178,9 +178,9 @@ The project is self-contained apart from macOS/Python/Xcode command-line tools. 
 
 To build the double-clickable Mac app, run `bash mac/build.sh` (see **Mac app** above). The wrapper runs the same local server and web UI; sharing the built `.app` with other Macs still requires macOS 13+, Python 3, and Developer ID signing + notarisation for a smooth Gatekeeper experience. Windows and Linux would require porting the Swift helpers and folder chooser.
 
-To set the GitHub social preview image, upload [`docs/social-preview.png`](docs/social-preview.png) in the repository's **Settings → Social preview** (it is also shown at the top of this README). The design source is [`docs/social-preview.html`](docs/social-preview.html).
+To set the GitHub social preview image, upload [`social-preview.png`](social-preview.png) in the repository's **Settings → Social preview** (it is also shown at the top of this README). The design source is [`social-preview.html`](social-preview.html).
 
-`docs/` also contains a ready GitHub Pages landing page ([`docs/index.html`](docs/index.html), [`docs/site.css`](docs/site.css)) with links to the Bird Tagger repository, RevyBirdr, Colophon and the GPX heat map. To publish it, open the repository's **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/docs`, and save; it will be served at <https://urbanworkbench.github.io/bird-tagger/>.
+The repository root is also a ready GitHub Pages landing page ([`index.html`](index.html), [`site.css`](site.css)) with links to the Bird Tagger repository, RevyBirdr, Colophon and the GPX heat map. To publish it, open the repository's **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, and save; it will be served at <https://urbanworkbench.github.io/bird-tagger/>.
 
 ## Project files
 
@@ -189,7 +189,8 @@ To set the GitHub social preview image, upload [`docs/social-preview.png`](docs/
 - `tools/birdmeta.swift` + `tools/bin/birdmeta` — Swift/ImageIO metadata reader, thumbnailer/metrics, lossless JPEG XMP writer, Vision OCR (built automatically when needed)
 - `tools/serve.py` — local HTTP server and review API (127.0.0.1 only)
 - `mac/` — native Mac app wrapper (`build.sh`, `Info.plist`, `Sources/`, icon tools)
-- `docs/` — GitHub Pages landing page (`index.html`, `site.css`, `assets/`), README screenshots, social preview image and its HTML source
+- `index.html`, `site.css`, `assets/`, `screenshots/`, `.nojekyll` — GitHub Pages landing page and its images
+- `social-preview.png`, `social-preview.html` — GitHub social preview image and its HTML source
 - `start.sh` / `check.sh` / `stop.sh` / `Check Bird Photos.command` — background server and one-step checker scripts
 - `config.json` — default paths and matching thresholds
 - `.freemilk/launch.json` — Run configuration for the FreeMilk app
